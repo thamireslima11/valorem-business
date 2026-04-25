@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valorem Business · Projeções 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8D5A3;
+    --gold-dark: #8B6914;
+    --dark: #0E0E0E;
+    --dark2: #1A1A1A;
+    --dark3: #252525;
+    --dark4: #2F2F2F;
+    --text: #F0EDE8;
+    --text-muted: #8A8680;
+    --green: #4CAF7D;
+    --red: #E05C5C;
+    --blue: #5C9EE0;
+    --purple: #9B7DE0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--dark2) 0%, #1C1508 100%);
+    border-bottom: 1px solid var(--gold-dark);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-area h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .logo-area p {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-total {
+    text-align: right;
+  }
+
+  .header-total .label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .header-total .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px;
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .kpi-card {
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .kpi-card:hover { border-color: var(--gold-dark); }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    opacity: 0.6;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .kpi-accent { color: var(--gold); }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .chart-card {
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-radius: 12px;
+    padding: 28px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--gold-light);
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* TABLE SECTION */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--dark4);
+    letter-spacing: 2px;
+  }
+
+  .table-wrapper {
+    background: var(--dark2);
+    border: 1px solid var(--dark4);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    background: var(--dark3);
+    border-bottom: 1px solid var(--dark4);
+  }
+
+  .table-header-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .badge {
+    background: var(--dark4);
+    border: 1px solid var(--dark4);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    background: var(--dark3);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 500;
+    border-bottom: 1px solid var(--dark4);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(201,168,76,0.04); }
+
+  tbody td {
+    padding: 10px 16px;
+    vertical-align: middle;
+  }
+
+  .td-produto {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-style: italic;
+    padding-left: 32px;
+  }
+
+  .td-categoria {
+    font-weight: 600;
+    color: var(--gold-light);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .td-preco {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .td-valor {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .td-total-row td {
+    background: rgba(201,168,76,0.08);
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 13px;
+    border-top: 1px solid rgba(201,168,76,0.2);
+  }
+
+  /* EDITABLE CELLS */
+  .editable-qty {
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    width: 52px;
+    padding: 4px 8px;
+    text-align: center;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+
+  .editable-qty:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.08);
+  }
+
+  .editable-price {
+    background: var(--dark3);
+    border: 1px solid var(--dark4);
+    border-radius: 6px;
+    color: var(--gold);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    width: 110px;
+    padding: 4px 8px;
+    transition: border-color 0.2s;
+  }
+
+  .editable-price:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    border-top: 1px solid var(--dark4);
+    margin-top: 40px;
+  }
+
+  .btn-reset {
+    background: transparent;
+    border: 1px solid var(--gold-dark);
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 12px;
+  }
+
+  .btn-reset:hover {
+    background: var(--gold);
+    color: var(--dark);
+  }
+
+  .highlight-change {
+    animation: flash 0.4s ease;
+  }
+
+  @keyframes flash {
+    0% { background: rgba(201,168,76,0.3); }
+    100% { background: transparent; }
+  }
+
+  canvas { max-height: 260px; }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    main { padding: 20px; }
+    header { padding: 20px; flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>Valorem</h1>
+    <p>Planejamento Estratégico · 2026</p>
+  </div>
+  <div class="header-total">
+    <div class="label">Faturamento Total Projetado</div>
+    <div class="value" id="grand-total">R$ 0</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Projeto Valorem</div>
+      <div class="kpi-value kpi-accent" id="kpi-projeto">R$ 0</div>
+      <div class="kpi-sub">Semestral + Anual + Manutenção</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Valorem HUB</div>
+      <div class="kpi-value kpi-accent" id="kpi-hub">R$ 0</div>
+      <div class="kpi-sub">MasterHub + Mastermind + Hub Serv.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Valorem Consulting</div>
+      <div class="kpi-value kpi-accent" id="kpi-consulting">R$ 0</div>
+      <div class="kpi-sub">Consultorias 2h · 6h · 3m · 6m</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Valorem Space</div>
+      <div class="kpi-value kpi-accent" id="kpi-space">R$ 0</div>
+      <div class="kpi-sub">Rental + Consulting + HUB</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="card-title">Receita Mensal Projetada</div>
+      <canvas id="chartMensal"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="card-title">Mix por Divisão</div>
+      <canvas id="chartDonut"></canvas>
+    </div>
+  </div>
+
+  <!-- TABLES -->
+
+  <!-- PROJETO VALOREM -->
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div class="table-header-title">Projeto Valorem</div>
+      <span class="badge">Edite as quantidades e preços</span>
+    </div>
+    <table id="table-projeto">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Preço Unit.</th>
+          <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+          <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- VALOREM HUB -->
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div class="table-header-title">Valorem HUB</div>
+      <span class="badge">Edite as quantidades e preços</span>
+    </div>
+    <table id="table-hub">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Preço Unit.</th>
+          <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+          <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- CONSULTING -->
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div class="table-header-title">Valorem Consulting</div>
+      <span class="badge">Edite as quantidades e preços</span>
+    </div>
+    <table id="table-consulting">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Preço Unit.</th>
+          <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+          <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- SPACE -->
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div class="table-header-title">Valorem Space</div>
+      <span class="badge">Edite as quantidades e preços</span>
+    </div>
+    <table id="table-space">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Preço Unit.</th>
+          <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+          <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  VALOREM BUSINESS &nbsp;·&nbsp; PLANEJAMENTO 2026 &nbsp;·&nbsp; DADOS EDITÁVEIS — PROJEÇÕES SE ATUALIZAM AUTOMATICAMENTE
+</footer>
+
+<script>
+// ============================================================
+// DATA MODEL — edit quantities (qty[]) and price (price) here
+// ============================================================
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+const DATA = {
+  projeto: [
+    { name: 'Projeto Semestral', price: 15000,
+      qty: [2,5,2,5,5,5,0,0,0,0,0,0] },
+    { name: 'Projeto Anual',     price: 30000,
+      qty: [0,0,1,1,1,0,0,0,0,0,0,0] },
+    { name: 'Manutenção Projeto',price: 5000,
+      qty: [3,2,3,2,0,0,0,0,0,0,0,0] },
+  ],
+  hub: [
+    { name: 'MasterHUB',       price: 50000,
+      qty: [1,1,1,0,0,0,0,0,0,0,0,0] },
+    { name: 'Mastermind',      price: 33000,
+      qty: [2,2,2,0,0,0,0,0,0,0,0,0] },
+    { name: 'Hub de Serviços', price: 33000,
+      qty: [0,0,0,2,2,2,3,3,3,5,5,5] },
+  ],
+  consulting: [
+    { name: 'Consultoria 2h',      price: 5000,
+      qty: [1,1,2,2,2,3,3,3,0,0,0,0] },
+    { name: 'Consultoria 6h',      price: 10000,
+      qty: [0,1,0,1,1,1,1,1,0,0,0,0] },
+    { name: 'Consultoria 3 Meses', price: 20000,
+      qty: [0,0,1,1,1,1,0,0,0,0,0,0] },
+    { name: 'Consultoria 6 Meses', price: 40000,
+      qty: [0,0,0,0,0,0,0,0,0,0,0,0] },
+  ],
+  space: [
+    { name: 'Rental Space',     price: 5000,
+      qty: [0,0,0,4,4,4,8,8,8,12,12,12] },
+    { name: 'Space Consulting', price: 10000,
+      qty: [0,0,0,1,1,1,1,1,0,0,0,0] },
+    { name: 'Hub Space',        price: 10000,
+      qty: [0,0,0,1,1,1,2,2,2,3,3,3] },
+  ],
+};
+
+// Deep clone for reset
+const DATA_ORIGINAL = JSON.parse(JSON.stringify(DATA));
+
+// ============================================================
+// CHART INSTANCES
+// ============================================================
+let chartMensal, chartDonut;
+
+function fmtBRL(v) {
+  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function calcGroupMonthly(group) {
+  return MESES.map((_, mi) =>
+    DATA[group].reduce((s, p) => s + p.price * p.qty[mi], 0)
+  );
+}
+
+function calcGroupTotal(group) {
+  return calcGroupMonthly(group).reduce((a,b)=>a+b,0);
+}
+
+function calcGrandMonthly() {
+  return MESES.map((_, mi) =>
+    ['projeto','hub','consulting','space'].reduce((s, g) =>
+      s + DATA[g].reduce((ss, p) => ss + p.price * p.qty[mi], 0), 0)
+  );
+}
+
+// ============================================================
+// BUILD TABLES
+// ============================================================
+function buildTable(tableId, group) {
+  const tbody = document.querySelector(`#${tableId} tbody`);
+  tbody.innerHTML = '';
+
+  DATA[group].forEach((prod, pi) => {
+    const tr = document.createElement('tr');
+    let tds = `<td class="td-produto">${prod.name}</td>`;
+
+    // Price input
+    tds += `<td><input class="editable-price" type="number" value="${prod.price}"
+      data-group="${group}" data-pi="${pi}" data-field="price" /></td>`;
+
+    // Monthly qty inputs
+    prod.qty.forEach((q, mi) => {
+      tds += `<td><input class="editable-qty" type="number" min="0" value="${q}"
+        data-group="${group}" data-pi="${pi}" data-mi="${mi}" /></td>`;
+    });
+
+    // Row total
+    const rowTotal = prod.qty.reduce((s, q) => s + q * prod.price, 0);
+    tds += `<td class="td-valor" id="row-total-${group}-${pi}">${fmtBRL(rowTotal)}</td>`;
+
+    tr.innerHTML = tds;
+    tbody.appendChild(tr);
+  });
+
+  // Group total row
+  const trTotal = document.createElement('tr');
+  trTotal.className = 'td-total-row';
+  const monthly = calcGroupMonthly(group);
+  let totalTds = `<td colspan="2" style="font-size:11px;letter-spacing:2px;">TOTAL</td>`;
+  monthly.forEach((v, mi) => {
+    totalTds += `<td id="col-total-${group}-${mi}">${fmtBRL(v)}</td>`;
+  });
+  totalTds += `<td id="group-total-${group}">${fmtBRL(calcGroupTotal(group))}</td>`;
+  trTotal.innerHTML = totalTds;
+  tbody.appendChild(trTotal);
+}
+
+// ============================================================
+// UPDATE AFTER EDIT
+// ============================================================
+function updateAll() {
+  ['projeto','hub','consulting','space'].forEach(g => {
+    DATA[g].forEach((prod, pi) => {
+      const rowTotal = prod.qty.reduce((s,q)=>s+q*prod.price,0);
+      const el = document.getElementById(`row-total-${g}-${pi}`);
+      if (el) el.textContent = fmtBRL(rowTotal);
+    });
+    const monthly = calcGroupMonthly(g);
+    monthly.forEach((v,mi) => {
+      const el = document.getElementById(`col-total-${g}-${mi}`);
+      if (el) el.textContent = fmtBRL(v);
+    });
+    const el2 = document.getElementById(`group-total-${g}`);
+    if (el2) el2.textContent = fmtBRL(calcGroupTotal(g));
+
+    // KPIs
+    document.getElementById(`kpi-${g}`).textContent = fmtBRL(calcGroupTotal(g));
+  });
+
+  // Grand total
+  const grand = ['projeto','hub','consulting','space'].reduce((s,g)=>s+calcGroupTotal(g),0);
+  document.getElementById('grand-total').textContent = fmtBRL(grand);
+
+  updateCharts();
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+const CHART_COLORS = ['#C9A84C','#5C9EE0','#4CAF7D','#9B7DE0'];
+
+function initCharts() {
+  const grandMonthly = calcGrandMonthly();
+
+  // BAR CHART
+  const ctxBar = document.getElementById('chartMensal').getContext('2d');
+  chartMensal = new Chart(ctxBar, {
+    type: 'bar',
+    data: {
+      labels: MESES,
+      datasets: [{
+        label: 'Receita (R$)',
+        data: grandMonthly,
+        backgroundColor: grandMonthly.map((_,i) =>
+          `rgba(201,168,76,${0.4 + i * 0.045})`),
+        borderColor: '#C9A84C',
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => fmtBRL(ctx.parsed.y)
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#8A8680', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#8A8680', font: { size: 11 }, callback: v => fmtBRL(v) }, grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+
+  // DONUT
+  const ctxDonut = document.getElementById('chartDonut').getContext('2d');
+  chartDonut = new Chart(ctxDonut, {
+    type: 'doughnut',
+    data: {
+      labels: ['Projeto Valorem', 'Valorem HUB', 'Consulting', 'Space'],
+      datasets: [{
+        data: ['projeto','hub','consulting','space'].map(g => calcGroupTotal(g)),
+        backgroundColor: CHART_COLORS,
+        borderColor: '#1A1A1A',
+        borderWidth: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '68%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#8A8680', font: { size: 11 }, padding: 12, boxWidth: 10 }
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${fmtBRL(ctx.parsed)}`
+          }
+        }
+      }
+    }
+  });
+}
+
+function updateCharts() {
+  const gm = calcGrandMonthly();
+  chartMensal.data.datasets[0].data = gm;
+  chartMensal.data.datasets[0].backgroundColor = gm.map((_,i) => `rgba(201,168,76,${0.4+i*0.045})`);
+  chartMensal.update();
+
+  chartDonut.data.datasets[0].data = ['projeto','hub','consulting','space'].map(g => calcGroupTotal(g));
+  chartDonut.update();
+}
+
+// ============================================================
+// EVENT DELEGATION
+// ============================================================
+document.addEventListener('input', e => {
+  const el = e.target;
+
+  if (el.classList.contains('editable-qty')) {
+    const g = el.dataset.group;
+    const pi = +el.dataset.pi;
+    const mi = +el.dataset.mi;
+    DATA[g][pi].qty[mi] = Math.max(0, +el.value || 0);
+    updateAll();
+  }
+
+  if (el.classList.contains('editable-price')) {
+    const g = el.dataset.group;
+    const pi = +el.dataset.pi;
+    DATA[g][pi].price = Math.max(0, +el.value || 0);
+    updateAll();
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+buildTable('table-projeto', 'projeto');
+buildTable('table-hub', 'hub');
+buildTable('table-consulting', 'consulting');
+buildTable('table-space', 'space');
+initCharts();
+updateAll();
+</script>
+</body>
+</html>
